@@ -7807,6 +7807,12 @@ impl Window {
         }
     }
 
+    /// Dispatches an accessibility request in test-support builds.
+    #[cfg(all(feature = "test-support", not(target_family = "wasm")))]
+    pub fn simulate_a11y_action(&mut self, request: accesskit::ActionRequest, cx: &mut App) {
+        self.handle_a11y_action(request, cx);
+    }
+
     /// Toggles the inspector mode on this window.
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub fn toggle_inspector(&mut self, cx: &mut App) {

@@ -387,6 +387,9 @@ pub struct TouchDragEvent {
     pub start_position: Point<Pixels>,
     /// The touch's current position.
     pub position: Point<Pixels>,
+    /// Elapsed hold time when this drag was first offered by a mobile platform.
+    #[cfg(target_os = "ios")]
+    pub held_for: Duration,
 }
 
 impl Sealed for TouchDragEvent {}
@@ -783,6 +786,8 @@ impl TouchGestureRecognizer {
                         phase: TouchPhase::Moved,
                         start_position: touch.start_position,
                         position: event.position,
+                        #[cfg(target_os = "ios")]
+                        held_for: Duration::ZERO,
                     }));
                     self.state = TouchGestureState::TouchDragging(touch);
                 }
@@ -906,6 +911,8 @@ impl TouchGestureRecognizer {
                         phase: TouchPhase::Ended,
                         start_position: touch.start_position,
                         position: event.position,
+                        #[cfg(target_os = "ios")]
+                        held_for: Duration::ZERO,
                     }));
                 }
                 other => self.state = other,
@@ -933,6 +940,8 @@ impl TouchGestureRecognizer {
                         phase: TouchPhase::Cancelled,
                         start_position: touch.start_position,
                         position: event.position,
+                        #[cfg(target_os = "ios")]
+                        held_for: Duration::ZERO,
                     }));
                 }
                 other => self.state = other,
@@ -1006,6 +1015,8 @@ impl TouchGestureRecognizer {
             phase: TouchPhase::Started,
             start_position: touch.start_position,
             position: touch.last_position,
+            #[cfg(target_os = "ios")]
+            held_for: Duration::ZERO,
         }))
     }
 

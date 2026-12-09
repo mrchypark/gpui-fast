@@ -257,6 +257,7 @@ fn node_to_json(
     }
 
     // Boolean / enum states.
+    aria.insert("disabled".into(), json!(node.is_disabled()));
     if let Some(v) = node.is_selected() {
         aria.insert("selected".into(), json!(v));
     }
@@ -325,4 +326,20 @@ fn ephemeral_id(mut index: usize) -> String {
     }
     bytes.reverse();
     String::from_utf8(bytes).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dump_preserves_disabled_state() {
+        let mut node = accesskit::Node::new(accesskit::Role::Button);
+        node.set_disabled();
+        let json = node_to_json(NodeId(1), &node, &FxHashMap::default(), &NodeProvenance::default());
+        assert_eq!(json["aria"]["disabled"], true);
+        node.clear_disabled();
+        let json = node_to_json(NodeId(1), &node, &FxHashMap::default(), &NodeProvenance::default());
+        assert_eq!(json["aria"]["disabled"], false);
+    }
 }

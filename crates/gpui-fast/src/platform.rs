@@ -2653,10 +2653,26 @@ pub trait InputHandler: 'static {
 /// input-session attributes (on web, DOM attributes of the hidden editable
 /// element such as `autocorrect` and `enterkeyhint`).
 ///
-/// The default disables all text assistance and requests no particular action
-/// key presentation.
+/// The default requests the standard text keyboard, disables all text
+/// assistance, and requests no particular action-key presentation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TextInputConfiguration {
+    /// Whether this text region permits selection and copying but not mutation.
+    pub read_only: bool,
+    /// The software keyboard to present when this text region gains focus.
+    pub keyboard_type: KeyboardType,
+    /// Whether a focused text region may present the software keyboard.
+    ///
+    /// Platforms that do not distinguish a software keyboard from focus may
+    /// ignore this hint. It exists independently of [`KeyboardType`] so a
+    /// caller can retain text focus for hardware keyboards and accessibility
+    /// services without presenting an on-screen keyboard.
+    pub soft_keyboard: SoftKeyboardPolicy,
+    /// The semantic purpose of the text value, used by native autofill and
+    /// credential services where available.
+    pub content_type: TextInputContentType,
+    /// Whether native text services must protect this text as a password.
+    pub secure: bool,
     /// Whether the platform may automatically correct entered text.
     pub autocorrect: bool,
     /// How software keyboards automatically capitalize entered text.
@@ -2665,6 +2681,100 @@ pub struct TextInputConfiguration {
     pub suggestions: bool,
     /// The action advertised on a software keyboard's confirm ("enter") key.
     pub input_action: TextInputAction,
+}
+
+/// The kind of software keyboard to present for a focused text region.
+///
+/// Platforms treat this as a hint. Text validation remains the caller's
+/// responsibility because an input method may ignore or extend the request.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum KeyboardType {
+    /// Standard text keyboard.
+    #[default]
+    Default,
+    /// Keyboard optimized for email addresses.
+    EmailAddress,
+    /// Phone number pad.
+    Phone,
+    /// Numeric keypad without a decimal separator or sign.
+    NumberPad,
+    /// Keyboard optimized for URL entry.
+    URL,
+    /// Numeric keypad with a decimal separator.
+    Decimal,
+    /// Numeric keypad with a sign.
+    SignedNumber,
+    /// Numeric keypad with a decimal separator and a sign.
+    SignedDecimal,
+}
+
+/// Controls whether focus may present a software keyboard.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SoftKeyboardPolicy {
+    /// Let the platform present its normal software keyboard.
+    #[default]
+    Automatic,
+    /// Keep text focus but do not present a software keyboard.
+    Suppress,
+}
+
+/// The semantic purpose of a text value.
+///
+/// This is shared across platforms. Native platforms may map it to their
+/// autofill APIs, while desktop platforms may safely ignore it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TextInputContentType {
+    /// No semantic hint.
+    #[default]
+    None,
+    /// A person's full name.
+    Name,
+    /// An honorific prefix.
+    NamePrefix,
+    /// A person's given name.
+    GivenName,
+    /// A person's middle name.
+    MiddleName,
+    /// A person's family name.
+    FamilyName,
+    /// An honorific suffix.
+    NameSuffix,
+    /// A nickname.
+    Nickname,
+    /// A job title.
+    JobTitle,
+    /// An organization name.
+    OrganizationName,
+    /// A complete street address.
+    StreetAddress,
+    /// The first street-address line.
+    AddressLine1,
+    /// The second street-address line.
+    AddressLine2,
+    /// A city or locality.
+    AddressCity,
+    /// A state, province, or region.
+    AddressState,
+    /// A country name.
+    CountryName,
+    /// A postal code.
+    PostalCode,
+    /// A telephone number.
+    TelephoneNumber,
+    /// An email address.
+    EmailAddress,
+    /// A URL.
+    Url,
+    /// A payment card number.
+    CreditCardNumber,
+    /// An account username.
+    Username,
+    /// An existing account password.
+    Password,
+    /// A new account password.
+    NewPassword,
+    /// A one-time authentication code.
+    OneTimeCode,
 }
 
 /// Automatic capitalization applied by software keyboards.
